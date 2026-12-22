@@ -1,178 +1,104 @@
-import { FiDownload, FiArrowRight, FiGithub, FiLinkedin } from 'react-icons/fi';
-import { contactInfo } from '../../data/contact';
-import { AnimatedElement, FloatingElement } from '../shared/AnimatedElement';
-import { GradientTypewriterEffect } from '../shared/TypewriterEffect';
+import { Link } from 'react-router-dom';
+import { profile } from '../../data/contact';
+import { projects } from '../../data/projects';
+import { Button } from '../shared/Button';
+import { Icon } from '../shared/Icon';
+import { SocialLinks } from '../shared/SocialLinks';
 
-const Hero = () => {
-  const handleDownloadCV = () => {
-    // Create a link element and trigger download
-    const link = document.createElement('a');
-    link.href = '/CV/Zohaib_AIML.pdf'; // Ensure this path is correct
-    link.download = 'Zohaib_AIML.pdf';
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-  };
+const CORNERS = [
+  '-left-2 -top-2 border-l-2 border-t-2',
+  '-right-2 -top-2 border-r-2 border-t-2',
+  '-bottom-2 -left-2 border-b-2 border-l-2',
+  '-bottom-2 -right-2 border-b-2 border-r-2',
+];
 
-  // Typewriter words that will cycle through
-  const typewriterWords = [
-    'AI/ML Engineer',
-    'Data Scientist',
-    'Agentic AI Developer',
-    'Deep Learning Researcher',
-    'Generative AI Enthusiast',
-    'Computer Vision Specialist',
-  ];
+const Portrait = () => (
+  <div className="relative mx-2 w-full max-w-[220px] sm:ml-0 sm:max-w-[252px] sm:justify-self-end lg:max-w-[300px]">
+    {CORNERS.map((corner) => (
+      <span key={corner} aria-hidden="true" className={`absolute h-4 w-4 border-accent ${corner}`} />
+    ))}
+    <img
+      src="/portrait.webp"
+      alt={`Portrait of ${profile.name}`}
+      width={1000}
+      height={1200}
+      className="aspect-[5/6] w-full rounded object-cover"
+    />
+  </div>
+);
 
-  return (
-    <section id="home" className="min-h-screen flex items-center justify-center pt-16">
-      <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
-          {/* Left Content */}
-          <AnimatedElement
-            animation="fade-in-left"
-            duration={600}
-            className="space-y-8"
+/** One column on phones, two on tablets, four on wide screens. The first item of each row stays on the page edge. */
+const WORK_CELL = [
+  'sm:pl-0 sm:border-r lg:border-r-0',
+  'border-t sm:border-t-0 lg:border-l',
+  'border-t sm:border-r sm:pl-0 lg:border-l lg:border-r-0 lg:border-t-0 lg:pl-[18px]',
+  'border-t lg:border-l lg:border-t-0',
+];
+
+const SelectedWork = () => (
+  <nav
+    aria-label="Selected work"
+    className="mt-9 grid border-y border-line sm:mt-11 sm:grid-cols-2 lg:grid-cols-4"
+  >
+    {projects.map(({ slug, shortName, tagline }, index) => (
+      <Link
+        key={slug}
+        to={`/projects/${slug}`}
+        className={`group flex items-center justify-between gap-3 border-line py-[13px] sm:px-[18px] lg:py-4 ${WORK_CELL[index] ?? ''}`}
+      >
+        <span className="min-w-0">
+          <span className="block font-display text-base font-semibold leading-[1.3]">{shortName}</span>
+          <span className="block text-[13.5px] leading-normal text-muted">{tagline}</span>
+        </span>
+        <Icon
+          name="arrow"
+          size={16}
+          className="text-accent-ink transition-transform duration-200 group-hover:translate-x-1"
+        />
+      </Link>
+    ))}
+  </nav>
+);
+
+export const Hero = () => (
+  <section id="home" className="wrap-narrow pt-7 sm:pt-14 lg:pt-16">
+    <div className="grid items-center gap-[30px] sm:grid-cols-[minmax(0,1fr)_260px] sm:gap-10 lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-16">
+      <div>
+        <p className="mb-5 flex items-center gap-2.5 pl-1 text-sm font-medium">
+          <span aria-hidden="true" className="live-dot" />
+          Open to Opportunities.
+        </p>
+        <h1 className="font-display text-4xl font-bold leading-[1.05] tracking-[-.035em] min-[381px]:text-[38px] sm:text-[46px] lg:text-[56px]">
+          <span className="mb-1 block font-sans text-[15px] font-normal leading-[1.65] tracking-normal text-muted sm:text-[16px]">
+            Hello, I'm
+          </span>
+          {profile.name}
+        </h1>
+        <p className="mt-3 font-display text-[26px] font-medium leading-[1.2] tracking-[-.02em] text-accent-ink sm:text-[28px] lg:text-[34px]">
+          Building Intelligent Solutions.
+        </p>
+        <p className="mt-4 max-w-[500px] text-[15px] leading-[1.65] text-muted sm:text-[16px]">
+          I work across Artificial Intelligence, Machine Learning, Agentic AI and software development, and turn them into
+          systems people can use.
+        </p>
+        <div className="mt-[26px] flex flex-col gap-2.5 sm:flex-row sm:flex-wrap">
+          <Button to="/#projects" icon="arrow" size="compact">
+            Explore My Work
+          </Button>
+          <Button
+            href={profile.resume}
+            download="Muhammad_Zohaib_CV.pdf"
+            variant="secondary"
+            leadIcon="download"
+            size="compact"
           >
-            <div className="space-y-4">
-              <AnimatedElement
-                animation="fade-in-up"
-                duration={500}
-                delay={200}
-                className="text-lg text-primary-600 dark:text-primary-400 font-medium"
-              >
-                Hello, I'm
-              </AnimatedElement>
-              
-              <AnimatedElement
-                animation="fade-in-up"
-                duration={500}
-                delay={300}
-                className="text-4xl md:text-6xl font-bold text-gray-900 dark:text-gray-100"
-              >
-                Zohaib
-              </AnimatedElement>
-              
-              <AnimatedElement
-                animation="fade-in-up"
-                duration={500}
-                delay={400}
-                className="text-2xl md:text-3xl font-semibold"
-              >
-                <GradientTypewriterEffect
-                  words={typewriterWords}
-                  speed={80}
-                  deleteSpeed={40}
-                  delay={1500}
-                  className="text-2xl md:text-3xl font-semibold"
-                />
-              </AnimatedElement>
-            </div>
-
-            <AnimatedElement
-              animation="fade-in-up"
-              duration={500}
-              delay={500}
-              className="text-lg text-gray-600 dark:text-gray-400 leading-relaxed"
-            >
-             Passionate about building intelligent, data-driven, and scalable AI solutions. 
-             Specialized in Machine Learning, Agentic AI, and Data Science with expertise in Python, TensorFlow, PyTorch, and modern AI frameworks.
-            </AnimatedElement>
-
-            {/* CTA Buttons */}
-            <AnimatedElement
-              animation="fade-in-up"
-              duration={500}
-              delay={600}
-              className="flex flex-col sm:flex-row gap-4"
-            >
-              <button
-                onClick={handleDownloadCV}
-                className="button-primary flex items-center justify-center space-x-2 transition-all duration-200 ease-out hover:scale-105 hover:shadow-lg active:scale-95"
-              >
-                <FiDownload size={20} />
-                <span>Download CV</span>
-              </button>
-              
-              <button
-                onClick={() => {
-                  const element = document.querySelector('#projects');
-                  if (element) {
-                    element.scrollIntoView({ behavior: 'smooth' });
-                  }
-                }}
-                className="button-outline flex items-center justify-center space-x-2 transition-all duration-200 ease-out hover:scale-105 hover:shadow-lg active:scale-95"
-              >
-                <span>View Projects</span>
-                <FiArrowRight size={20} />
-              </button>
-            </AnimatedElement>
-
-            {/* Social Links */}
-            <AnimatedElement
-              animation="fade-in-up"
-              duration={500}
-              delay={700}
-              className="flex space-x-4"
-            >
-              <a
-                href={contactInfo.github}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="p-3 bg-gray-100 dark:bg-dark-800 rounded-lg text-gray-700 dark:text-gray-300 hover:bg-primary-600 hover:text-white transition-all duration-200 ease-out hover:scale-110 hover:-translate-y-1 active:scale-95"
-                aria-label="GitHub"
-              >
-                <FiGithub size={24} />
-              </a>
-              
-              <a
-                href={contactInfo.linkedin}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="p-3 bg-gray-100 dark:bg-dark-800 rounded-lg text-gray-700 dark:text-gray-300 hover:bg-primary-600 hover:text-white transition-all duration-200 ease-out hover:scale-110 hover:-translate-y-1 active:scale-95"
-                aria-label="LinkedIn"
-              >
-                <FiLinkedin size={24} />
-              </a>
-            </AnimatedElement>
-          </AnimatedElement>
-
-          {/* Right Content - Profile Image */}
-          <AnimatedElement
-            animation="fade-in-right"
-            duration={600}
-            delay={200}
-            className="flex justify-center lg:justify-end"
-          >
-            <div className="relative transition-transform duration-200 ease-out hover:scale-105">
-              <div className="w-80 h-80 md:w-96 md:h-96 rounded-full overflow-hidden border-4 border-primary-200 dark:border-primary-800 shadow-2xl">
-                <img
-                  src="/Git_Profile.png"
-                  alt="M Zohaib"
-                  className="w-full h-full object-cover"
-                />
-              </div>
-              
-              {/* Floating Elements */}
-              <FloatingElement
-                speed={3}
-                className="absolute -top-4 -right-4 bg-primary-600 text-white p-3 rounded-full shadow-lg"
-              >
-                <span className="text-sm font-medium">AI</span>
-              </FloatingElement>
-              
-              <FloatingElement
-                speed={3}
-                className="absolute -bottom-4 -left-4 bg-secondary-600 text-white p-3 rounded-full shadow-lg"
-              >
-                <span className="text-sm font-medium">ML</span>
-              </FloatingElement>
-            </div>
-          </AnimatedElement>
+            Download CV
+          </Button>
         </div>
+        <SocialLinks className="mt-5" />
       </div>
-    </section>
-  );
-};
-
-export default Hero;
+      <Portrait />
+    </div>
+    <SelectedWork />
+  </section>
+);

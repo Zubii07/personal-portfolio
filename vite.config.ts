@@ -6,6 +6,8 @@ export default defineConfig({
   plugins: [react()],
   server: {
     port: 3000,
+    // Building while the dev server runs must not disturb it.
+    watch: { ignored: ['**/dist/**'] },
     open: true
   },
   build: {
@@ -14,8 +16,7 @@ export default defineConfig({
     rollupOptions: {
       output: {
         manualChunks: {
-          vendor: ['react', 'react-dom'],
-          icons: ['react-icons']
+          vendor: ['react', 'react-dom', 'react-router-dom']
         }
       }
     }

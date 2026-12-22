@@ -1,153 +1,110 @@
-import { useState, useEffect } from 'react';
-import { FiMenu, FiX, FiSun, FiMoon } from 'react-icons/fi';
+import { useEffect, useRef, useState } from 'react';
+import { Link, useLocation } from 'react-router-dom';
+import { profile } from '../../data/contact';
+import { HOME_SECTIONS, navItems } from '../../data/navigation';
+import { useActiveSection } from '../../hooks/useActiveSection';
 import { useTheme } from '../../hooks/useTheme';
-import { AnimatedElement } from '../shared/AnimatedElement';
+import { Button } from '../shared/Button';
+import { Icon } from '../shared/Icon';
+import { MobileMenu } from './MobileMenu';
+import { Wordmark } from './Wordmark';
 
-const Header = () => {
-  const [isMenuOpen, setIsMenuOpen] = useState(false);
-  const [isScrolled, setIsScrolled] = useState(false);
+const controlClass =
+  'inline-flex h-11 w-11 items-center justify-center rounded-control border border-line text-ink transition-colors hover:border-accent';
+const DESKTOP_QUERY = '(min-width: 1024px)';
+
+export const Header = () => {
+  const { pathname } = useLocation();
   const { theme, toggleTheme } = useTheme();
+  const [menuOpen, setMenuOpen] = useState(false);
+  const menuButton = useRef<HTMLButtonElement>(null);
+
+  const onHome = pathname === '/';
+  const section = useActiveSection(HOME_SECTIONS, onHome);
+  const activeId = onHome ? section : pathname.startsWith('/projects') ? 'projects' : '';
 
   useEffect(() => {
-    const handleScroll = () => {
-      setIsScrolled(window.scrollY > 50);
+    if (!menuOpen) return;
+
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return;
+      setMenuOpen(false);
+      menuButton.current?.focus();
     };
+    const desktop = window.matchMedia(DESKTOP_QUERY);
+    const onDesktop = () => setMenuOpen(false);
+    const page = [document.getElementById('main'), document.getElementById('footer')];
 
-    window.addEventListener('scroll', handleScroll);
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
-
-  const navItems = [
-    { name: 'Home', href: '#home' },
-    { name: 'About', href: '#about' },
-    { name: 'Skills', href: '#skills' },
-    { name: 'Projects', href: '#projects' },
-    { name: 'Experience', href: '#experience' },
-    { name: 'Testimonials', href: '#testimonials' },
-    { name: 'Contact', href: '#contact' },
-  ];
-
-  const scrollToSection = (href: string) => {
-    const element = document.querySelector(href);
-    if (element) {
-      element.scrollIntoView({ behavior: 'smooth' });
-    }
-    setIsMenuOpen(false);
-  };
+    // Keep scrolling and keyboard focus inside the open menu.
+    document.body.style.overflow = 'hidden';
+    page.forEach((element) => element?.setAttribute('inert', ''));
+    document.addEventListener('keydown', onKey);
+    desktop.addEventListener('change', onDesktop);
+    return () => {
+      document.body.style.overflow = '';
+      page.forEach((element) => element?.removeAttribute('inert'));
+      document.removeEventListener('keydown', onKey);
+      desktop.removeEventListener('change', onDesktop);
+    };
+  }, [menuOpen]);
 
   return (
-    <AnimatedElement
-      animation="fade-in-down"
-      duration={300}
-      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
-        isScrolled 
-          ? 'bg-white/90 dark:bg-dark-900/90 backdrop-blur-md shadow-lg' 
-          : 'bg-transparent'
-      }`}
-    >
-      <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-16">
-          {/* Logo */}
-          <AnimatedElement
-            animation="scale-in"
-            duration={400}
-            hover={true}
-            hoverAnimation="scale"
-            className="text-2xl font-bold gradient-text"
-          >
-            <button
-              onClick={() => scrollToSection('#home')}
-              className="cursor-pointer"
-            >
-              MZ
-            </button>
-          </AnimatedElement>
+    <header className="sticky top-0 z-20">
+      <div className="nav-bar border-b border-line">
+        <div className={`${pathname === '/projects' ? 'wrap' : 'wrap-narrow'} flex min-h-[64px] items-center justify-between gap-3`}>
+          <Wordmark />
 
-          {/* Desktop Navigation */}
-          <nav className="hidden md:flex items-center space-x-8">
-            {navItems.map((item) => (
-              <AnimatedElement
-                key={item.name}
-                animation="fade-in-up"
-                duration={300}
-                hover={true}
-                hoverAnimation="scale"
-                className="cursor-pointer"
-              >
-                <button
-                  onClick={() => scrollToSection(item.href)}
-                  className="text-gray-700 dark:text-gray-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors duration-200 font-medium"
+          <nav aria-label="Main" className="hidden lg:flex">
+            {navItems.map(({ id, label, to }) => {
+              const active = id === activeId;
+              return (
+                <Link
+                  key={id}
+                  to={to}
+                  aria-current={active ? 'true' : undefined}
+                  className={`relative inline-flex min-h-[44px] items-center px-3 text-[14.5px] font-medium transition-colors after:absolute after:inset-x-0 after:bottom-0 after:h-0.5 after:bg-accent after:transition-transform after:duration-200 hover:text-ink ${
+                    active ? 'text-ink after:scale-x-100' : 'text-muted after:scale-x-0'
+                  }`}
                 >
-                  {item.name}
-                </button>
-              </AnimatedElement>
-            ))}
+                  {label}
+                </Link>
+              );
+            })}
           </nav>
 
-          {/* Theme Toggle & Mobile Menu Button */}
-          <div className="flex items-center space-x-4">
-            {/* Theme Toggle */}
-            <AnimatedElement
-              animation="scale-in"
-              duration={400}
-              hover={true}
-              hoverAnimation="scale"
+          <div className="flex gap-2">
+            <button
+              type="button"
+              onClick={toggleTheme}
+              aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} theme`}
+              className={controlClass}
             >
-              <button
-                onClick={toggleTheme}
-                className="p-2 rounded-lg bg-gray-100 dark:bg-dark-800 text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-dark-700 transition-colors duration-200"
-                aria-label="Toggle theme"
-              >
-                {theme === 'light' ? <FiMoon size={20} /> : <FiSun size={20} />}
-              </button>
-            </AnimatedElement>
-
-            {/* Mobile Menu Button */}
-            <AnimatedElement
-              animation="scale-in"
-              duration={400}
-              hover={true}
-              hoverAnimation="scale"
-              className="md:hidden"
+              <Icon name={theme === 'dark' ? 'sun' : 'moon'} size={18} />
+            </button>
+            <Button
+              href={profile.resume}
+              download="Muhammad_Zohaib_Resume.pdf"
+              leadIcon="download"
+              size="small"
+              className="!hidden lg:!inline-flex"
             >
-              <button
-                onClick={() => setIsMenuOpen(!isMenuOpen)}
-                className="p-2 rounded-lg bg-gray-100 dark:bg-dark-800 text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-dark-700 transition-colors duration-200"
-                aria-label="Toggle menu"
-              >
-                {isMenuOpen ? <FiX size={20} /> : <FiMenu size={20} />}
-              </button>
-            </AnimatedElement>
-          </div>
-        </div>
-
-        {/* Mobile Navigation */}
-        <div className={`md:hidden overflow-hidden bg-white dark:bg-dark-900 border-t border-gray-200 dark:border-dark-700 transition-all duration-300 ${
-          isMenuOpen ? 'h-auto opacity-100' : 'h-0 opacity-0'
-        }`}>
-          <div className="px-2 pt-2 pb-3 space-y-1">
-            {navItems.map((item) => (
-              <AnimatedElement
-                key={item.name}
-                animation="fade-in-left"
-                duration={300}
-                hover={true}
-                hoverAnimation="slide"
-                className="cursor-pointer"
-              >
-                <button
-                  onClick={() => scrollToSection(item.href)}
-                  className="block w-full text-left px-3 py-2 text-gray-700 dark:text-gray-300 hover:text-primary-600 dark:hover:text-primary-400 hover:bg-gray-50 dark:hover:bg-dark-800 rounded-md transition-colors duration-200 font-medium"
-                >
-                  {item.name}
-                </button>
-              </AnimatedElement>
-            ))}
+              Download Resume
+            </Button>
+            <button
+              ref={menuButton}
+              type="button"
+              onClick={() => setMenuOpen((open) => !open)}
+              aria-label={menuOpen ? 'Close menu' : 'Open menu'}
+              aria-expanded={menuOpen}
+              aria-controls="mobile-menu"
+              className={`${controlClass} lg:hidden`}
+            >
+              <Icon name={menuOpen ? 'close' : 'menu'} />
+            </button>
           </div>
         </div>
       </div>
-    </AnimatedElement>
+      {menuOpen && <MobileMenu activeId={activeId} onClose={() => setMenuOpen(false)} />}
+    </header>
   );
 };
-
-export default Header;

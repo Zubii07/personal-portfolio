@@ -1,45 +1,32 @@
-import { useEffect } from 'react';
+import { BrowserRouter, Route, Routes } from 'react-router-dom';
+import { Footer } from './components/layout/Footer';
+import { Header } from './components/layout/Header';
+import { ScrollManager } from './components/layout/ScrollManager';
+import { CaseStudyPage } from './pages/CaseStudyPage';
+import { HomePage } from './pages/HomePage';
+import { NotFoundPage } from './pages/NotFoundPage';
+import { ProjectsPage } from './pages/ProjectsPage';
 
-import Header from './components/layout/Header';
-import Hero from './components/sections/Hero';
-import About from './components/sections/About';
-import Experience from './components/sections/Experience';
-import Skills from './components/sections/Skills';
-import Projects from './components/sections/Projects';
-import Testimonials from './components/sections/Testimonials';
-import Contact from './components/sections/Contact';
-import Footer from './components/layout/Footer';
-import { AnimatedBackground } from './components/shared/AnimatedBackground';
-
-function App() {
-  useEffect(() => {
-    // Add smooth scrolling behavior
-    document.documentElement.style.scrollBehavior = 'smooth';
-  }, []);
-
-  return (
-    <div className={`min-h-screen bg-white dark:bg-dark-900 text-gray-900 dark:text-gray-100 transition-colors duration-300 relative`}>
-      {/* Animated Background */}
-      <AnimatedBackground />
-      
-      {/* Content */}
-      <div className="relative z-10">
-        <Header />
-        
-        <main>
-          <Hero />
-          <About />
-          <Skills />
-          <Projects />
-          <Experience />
-          <Testimonials />
-          <Contact />
-        </main>
-        
-        <Footer />
-      </div>
-    </div>
-  );
-}
+const App = () => (
+  <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+    <a
+      href="#main"
+      className="sr-only z-30 rounded-control bg-accent-fill px-4 py-3 text-white focus:not-sr-only focus:fixed focus:left-4 focus:top-4"
+    >
+      Skip to content
+    </a>
+    <ScrollManager />
+    <Header />
+    <main id="main" tabIndex={-1} className="w-full flex-1 outline-none">
+      <Routes>
+        <Route path="/" element={<HomePage />} />
+        <Route path="/projects" element={<ProjectsPage />} />
+        <Route path="/projects/:slug" element={<CaseStudyPage />} />
+        <Route path="*" element={<NotFoundPage />} />
+      </Routes>
+    </main>
+    <Footer />
+  </BrowserRouter>
+);
 
 export default App;
