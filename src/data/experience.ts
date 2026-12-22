@@ -7,7 +7,7 @@ export const experiences: Experience[] = [
     title: 'AI/ML Trainee',
     company: 'NETSOL Technologies',
     period: 'Sep 2026 to Nov 2026',
-    duration: '3 months',
+    //duration: '3 months',
     highlights: [
       'Developed MedSupply, a hospital procurement system that forecasts demand, predicts stockout risk and recommends what to reorder.',
       'Cut weighted demand error to 12.0% one week ahead, against 16.3% for a repeat of last year, on unseen synthetic test data.',
@@ -35,7 +35,7 @@ export const experiences: Experience[] = [
     title: 'AI/ML Engineer Intern',
     company: 'Sygnls',
     period: 'May 2025 to Aug 2025',
-    duration: '4 months',
+    //duration: '4 months',
     highlights: [
       'Built machine learning pipelines covering data preprocessing, feature engineering and model training in Python, Scikit-learn and TensorFlow.',
       'Explored and cleaned structured datasets to improve data quality before training.',
