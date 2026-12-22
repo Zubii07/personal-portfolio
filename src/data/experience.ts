@@ -10,7 +10,7 @@ export const experiences: Experience[] = [
     //duration: '3 months',
     highlights: [
       'Developed MedSupply, a hospital procurement system that forecasts demand, predicts stockout risk and recommends what to reorder.',
-      'Cut weighted demand error to 12.0% one week ahead, against 16.3% for a repeat of last year, on unseen synthetic test data.',
+      'Cut weighted demand error to 12.0% one week ahead, against 16.3% for a repeat of last year, on one tertiary care hospital\'s data.',
       'Prepared data, engineered features, and trained and evaluated predictive models with Python, XGBoost and Scikit-learn.',
       'Built a strong base in machine learning, deep learning and NLP, from mathematical foundations to Transformers.',
       'Applied LLMs, prompt engineering and generative AI to real world problems.',
